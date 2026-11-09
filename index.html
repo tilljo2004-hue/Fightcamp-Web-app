@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10173a">
+  <title>Fightcamp</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Big+Shoulders+Display:wght@700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="wordmark" href="#training">Fightcamp</a>
+    <nav class="tabs" aria-label="Bereiche">
+      <a href="#training" data-tab="training">Training</a>
+      <a href="#kampf" data-tab="kampf">Kampf</a>
+      <a href="#bilder" data-tab="bilder">Bilder</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Training -->
+    <section id="view-training" class="view" hidden>
+      <div id="fight-strip"></div>
+
+      <div class="week-head">
+        <div>
+          <h1 id="week-title"></h1>
+          <p id="week-range" class="muted"></p>
+        </div>
+        <div class="week-nav">
+          <button type="button" class="btn icon" id="week-prev" aria-label="Vorherige Woche">‹</button>
+          <button type="button" class="btn" id="week-today">Heute</button>
+          <button type="button" class="btn icon" id="week-next" aria-label="Nächste Woche">›</button>
+        </div>
+      </div>
+
+      <div id="week-progress" class="progress"></div>
+      <div id="days" class="days"></div>
+
+      <button type="button" class="btn primary fab" id="add-session">Einheit eintragen</button>
+    </section>
+
+    <!-- Kampf -->
+    <section id="view-kampf" class="view" hidden>
+      <div id="fight-card"></div>
+
+      <div class="round-timer" id="round-timer" data-phase="idle">
+        <h2>Rundentimer</h2>
+        <div class="rt-display" aria-live="off">
+          <p class="rt-phase" id="rt-phase">Bereit</p>
+          <p class="rt-time" id="rt-time">3:00</p>
+          <p class="rt-round muted" id="rt-round"></p>
+        </div>
+        <div class="rt-settings" id="rt-settings">
+          <label>Runden
+            <input type="number" id="rt-rounds" min="1" max="30" inputmode="numeric">
+          </label>
+          <label>Rundenzeit (Min.)
+            <input type="number" id="rt-work" min="0.5" max="30" step="0.5" inputmode="decimal">
+          </label>
+          <label>Pause (Sek.)
+            <input type="number" id="rt-rest" min="0" max="600" step="5" inputmode="numeric">
+          </label>
+        </div>
+        <div class="rt-actions">
+          <button type="button" class="btn primary" id="rt-start">Timer starten</button>
+          <button type="button" class="btn" id="rt-reset">Zurücksetzen</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bilder -->
+    <section id="view-bilder" class="view" hidden>
+      <h1>Bilder</h1>
+      <div id="gallery" class="gallery"></div>
+    </section>
+  </main>
+
+  <!-- Einheit -->
+  <dialog id="session-dialog">
+    <form id="session-form" method="dialog">
+      <h2 id="session-dialog-title">Einheit eintragen</h2>
+
+      <fieldset class="types">
+        <legend>Art</legend>
+        <label class="type-opt" data-type="kampf"><input type="radio" name="type" value="kampf" checked><span>Kampfsport</span></label>
+        <label class="type-opt" data-type="kraft"><input type="radio" name="type" value="kraft"><span>Krafttraining</span></label>
+        <label class="type-opt" data-type="lauf"><input type="radio" name="type" value="lauf"><span>Joggen</span></label>
+      </fieldset>
+
+      <label>Titel
+        <input type="text" name="title" maxlength="80" autocomplete="off">
+      </label>
+
+      <div class="row">
+        <label>Datum
+          <input type="date" name="date" required>
+        </label>
+        <label>Dauer (Min.)
+          <input type="number" name="duration" min="0" max="999" inputmode="numeric">
+        </label>
+        <label id="distance-field">Distanz (km)
+          <input type="number" name="distance" min="0" max="999" step="0.1" inputmode="decimal">
+        </label>
+      </div>
+
+      <label>Notiz
+        <textarea name="note" rows="3" maxlength="2000"></textarea>
+      </label>
+
+      <div class="photos-field">
+        <span class="label">Bilder</span>
+        <div id="draft-photos" class="thumbs"></div>
+        <label class="btn file-btn">Bilder hinzufügen
+          <input type="file" id="photo-input" accept="image/*" multiple>
+        </label>
+      </div>
+
+      <label class="check-line"><input type="checkbox" name="done"> Schon erledigt</label>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn danger" id="session-delete">Löschen</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn" id="session-cancel">Abbrechen</button>
+        <button type="submit" class="btn primary">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Kampf -->
+  <dialog id="fight-dialog">
+    <form id="fight-form" method="dialog">
+      <h2>Kampf eintragen</h2>
+      <label>Gegner oder Event
+        <input type="text" name="name" maxlength="80" required autocomplete="off">
+      </label>
+      <div class="row">
+        <label>Datum
+          <input type="date" name="date" required>
+        </label>
+        <label>Uhrzeit
+          <input type="time" name="time">
+        </label>
+      </div>
+      <label>Ort
+        <input type="text" name="place" maxlength="80" autocomplete="off">
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="btn danger" id="fight-delete">Kampf entfernen</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn" id="fight-cancel">Abbrechen</button>
+        <button type="submit" class="btn primary">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Bild gross -->
+  <dialog id="lightbox">
+    <img id="lightbox-img" alt="">
+    <p id="lightbox-caption" class="muted"></p>
+    <button type="button" class="btn" id="lightbox-close">Schliessen</button>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
