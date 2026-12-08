@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Auswärtsfahrt Preisvergleich</title>
+<meta name="claude:search" content="Handy-App zum Vergleichen der günstigsten Anreise zu Fußball-Auswärtsspielen. Pro Spiel werden Reisevarianten aus Flug, Bus, Bahn und Einreisegebühren für mehrere Personen zusammengerechnet, nach Gesamtpreis sortiert und mit Prüfstatus markiert. Sieht aus wie eine Abfahrtstafel mit großen Preisen und Zeiten.">
+<meta name="theme-color" content="#e4002b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday travel tool, precise like a timetable
+   IDEA a station departure board: each trip variant is a departure line with its total as the big figure
+   PICTURE the ranking board: variants as rows with huge hanging prices and true-length bars
+   COLOUR white ground, black ink, signal red for the cheapest line and actions, one grey; night #0e0e0e
+   TYPE Archivo wide 800 for figures and titles, Archivo for text
+   LAYOUT phone first: match chips, board, variant cards, search links; two columns from 900px */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#666,#a3a3a3);--line:light-dark(#d9d9d9,#2e2e2e);--soft:light-dark(#f3f3f3,#1a1a1a);--red:#e4002b;--ok:light-dark(#0a7a3d,#4cd08a);--warn:light-dark(#9a5b00,#f0b450)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:20px max(16px,4vw,env(safe-area-inset-right,0px)) 20px max(16px,4vw,env(safe-area-inset-left,0px));max-width:1240px;margin:0 auto}
+.top{border-top:8px solid var(--red);padding-top:max(16px,env(safe-area-inset-top,0px))}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.05;letter-spacing:-.02em;font-weight:800;font-stretch:112%;margin:0 0 4px;text-wrap:balance}
+h2{font-size:22px;font-weight:800;font-stretch:112%;margin:0 0 10px;letter-spacing:-.01em}
+.sub{color:var(--mut);margin:0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none}
+.chip{flex:none;border:2px solid var(--ink);background:transparent;color:var(--ink);font:600 15px Archivo,sans-serif;border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip.add{border-style:dashed}
+button,select,input,textarea{font:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.btn{border:0;background:var(--red);color:#fff;font-weight:700;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.small{min-height:36px;padding:6px 12px;font-size:14px}
+.board{background:var(--ink);color:var(--bg);border-radius:16px;padding:18px;margin-top:8px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;opacity:.85}
+.meta b{font-weight:700}
+.best{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:end;margin:16px 0 10px}
+.big{font-size:clamp(48px,13vw,84px);font-weight:800;font-stretch:118%;line-height:.95;letter-spacing:-.03em;white-space:nowrap;color:var(--red)}
+.best p{margin:0;font-size:15px}
+.rank{list-style:none;margin:0;padding:0;border-top:1px solid color-mix(in srgb,var(--bg) 30%,transparent)}
+.rank li{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--bg) 18%,transparent);cursor:pointer}
+.rank .no{font-weight:800;font-size:20px}
+.rank .nm{font-weight:600;line-height:1.3}
+.rank .pr{font-weight:800;font-size:20px;white-space:nowrap;text-align:right}
+.rank .bar{grid-column:2/4;height:8px;background:color-mix(in srgb,var(--bg) 15%,transparent);border-radius:4px;overflow:hidden}
+.rank .bar i{display:block;height:100%;background:var(--bg);border-radius:4px}
+.rank li:first-child .bar i{background:var(--red)}
+.rank .op{grid-column:2/4;font-size:13px;opacity:.75}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:14px;font-size:15px}
+.ctl label{display:flex;gap:8px;align-items:center}
+.ctl input{width:5.2em;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
+.grid{display:grid;gap:16px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}.side{position:sticky;top:12px}}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;scroll-margin-top:12px}
+.card.win{border:2px solid var(--red)}
+.chead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.chead h3{margin:0;font-size:18px;line-height:1.25}
+.tot{text-align:right;white-space:nowrap}
+.tot b{display:block;font-size:28px;font-weight:800;font-stretch:115%;line-height:1}
+.tot small{color:var(--mut);font-size:13px}
+.sum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin:12px 0;font-size:15px}
+.sum dt{font-weight:700}
+.sum dd{margin:0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;border-bottom:1px solid var(--line);padding:6px}
+td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.when{white-space:nowrap}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.t-live{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.t-richtwert{color:var(--warn);background:color-mix(in srgb,var(--warn) 16%,transparent)}
+.t-offen{color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
+.src{display:block;font-size:13px;color:var(--mut)}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+.note{font-size:14px;color:var(--mut);margin:10px 0 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.edit input,.edit select,.form input,.form select,.form textarea{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px}
+.edit td{padding:4px}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.links a{display:block;border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-decoration:none;font-size:14px;line-height:1.3;min-height:44px}
+.links a b{display:block;font-size:15px}
+.linkgrp{margin:12px 0 4px;font-weight:700}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.form label{font-size:14px;font-weight:600;display:grid;gap:4px}
+.panel{border:2px solid var(--ink);border-radius:14px;padding:16px;margin:12px 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:8px}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.scroll{overflow-x:auto}
+.hidden{display:none}
+@media(max-width:600px){table{font-size:15px}.best{grid-template-columns:1fr}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:0}.stack td.when{font-weight:700}.stack td.what{grid-column:1/3}.stack td.st{grid-column:1/3}.stack td.n{grid-row:1;grid-column:2;font-weight:700}.stack td.n .src{font-weight:400}}
+@media(prefers-reduced-motion:no-preference){.rank .bar i{transition:width .5s ease}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <h1>Auswärtsfahrt</h1>
+  <p class="sub">Günstigste Anreise zu jedem Spiel, alles zusammengerechnet.</p>
+  <nav class="chips" id="chips" aria-label="Spiele"></nav>
+</header>
+<main class="band" id="app"></main>
+<footer class="band"><p class="note">Daten bleiben nur auf diesem Gerät. Preise ändern sich laufend: vor dem Buchen über die Links neu prüfen.</p></footer>
+<script>
+{
+const KEY='fussballreise.v1';
+const L=(name,dt,from,to,n)=>({name,from,to,date:dt,n});
+const gf=(f,t,d,n)=>'https://www.google.com/travel/flights?q='+encodeURIComponent(`Flights from ${f} to ${t} on ${d} one way for ${n} adults`)+'&hl=de&curr=EUR';
+const ry=(f,t,d,n)=>`https://www.ryanair.com/de/de/trip/flights/select?adults=${n}&teens=0&children=0&infants=0&dateOut=${d}&isConnectedFlight=false&isReturn=false&discount=0&originIata=${f}&destinationIata=${t}`;
+const SRC='Live geprüft am 08.12.2026';
+const seed={sel:'avl-bvb',trips:[{
+ id:'avl-bvb',name:'Aston Villa – Borussia Dortmund',comp:'Champions League, 7. Spieltag',venue:'Villa Park, Birmingham',kick:'2027-01-19T20:00',tz:'Ortszeit (MEZ 21:00)',out:'2027-01-18',ret:'2027-01-20',home:'Bochum',persons:2,fx:1.15,
+ origins:'DUS, CGN, DTM, NRN, FMO, EIN',dests:'BHX, STN, LTN, LHR, LGW, MAN, EMA',city:'Birmingham',
+ notes:'Empfehlung: Variante Münster/Osnabrück → Stansted, zurück nach Köln/Bonn. Eindhoven steht nur oben, weil die Bahn Bochum ⇄ Eindhoven (2 × ca. 2–2½ h, nicht im Deutschlandticket) noch fehlt. Hotel für 2 Nächte (Mo–Mi) ist in keiner Variante enthalten, weil es überall gleich anfällt. Keine Variante braucht eine Zusatznacht. Weeze, East Midlands und Münster/Osnabrück–Birmingham haben an diesen Tagen keine brauchbaren Flüge. Köln/Bonn 06:15 nach Stansted (97 €) fliegt vor dem ersten Zug ab Bochum und bräuchte eine Zusatznacht.',
+ variants:[
+ {id:'a',name:'Ryanair Münster/Osnabrück → Stansted, zurück Stansted → Köln/Bonn',hin:'Mo ab Bochum ca. 13:00, an Birmingham ca. 21:30–22:30',rueck:'Mi ab Birmingham ca. 13:00, an Bochum ca. 23:45',dauer:'hin ca. 9½ h, zurück ca. 10 h',bag:'Ryanair: kleine Tasche 40×20×25 cm gratis, Rucksack muss passen.',legs:[
+  {k:'Bahn',when:'Mo ca. 13:00',what:'Bochum Hbf → Münster Hbf → Bus zum FMO',amt:null,cur:'EUR',per:'person',st:'offen',src:'Nicht live geprüft. Mit Deutschlandticket 0 €.',url:'https://www.bahn.de/'},
+  {k:'Flug',when:'Mo 16:15–16:30',what:'Ryanair FMO → London Stansted',amt:42,cur:'EUR',per:'gruppe',st:'live',src:SRC+', Google Flights (2 Pers.)',url:ry('FMO','STN','2027-01-18',2)},
+  {k:'Bus',when:'Mo ab 18:00',what:'National Express Stansted → Birmingham (90 Min Puffer)',amt:22,cur:'GBP',per:'person',st:'richtwert',src:'„ab £22“ laut nationalexpress.com, Termin nicht live',url:'https://www.nationalexpress.com/en/destinations/birmingham/stansted-to-birmingham'},
+  {k:'Bus',when:'Mi ca. 13:00',what:'National Express Birmingham → Stansted',amt:22,cur:'GBP',per:'person',st:'richtwert',src:'„ab £22“ laut nationalexpress.com, Termin nicht live',url:'https://www.nationalexpress.com/en/airports/stansted/birmingham-to-stansted'},
+  {k:'Flug',when:'Mi 19:45–22:00',what:'Ryanair London Stansted → Köln/Bonn',amt:137,cur:'EUR',per:'gruppe',st:'live',src:SRC+', Google Flights (2 Pers.)',url:ry('STN','CGN','2027-01-20',2)},
+  {k:'Bahn',when:'Mi ca. 22:30',what:'Köln/Bonn Flughafen → Bochum Hbf',amt:null,cur:'EUR',per:'person',st:'offen',src:'Nicht live geprüft. Mit Deutschlandticket 0 €.',url:'https://www.bahn.de/'},
+  {k:'ETA',when:'vorab',what:'UK-Einreisegenehmigung (gov.uk)',amt:20,cur:'GBP',per:'person',st:'live',src:SRC+', gov.uk/eta',url:'https://www.gov.uk/eta'}]},
+ {id:'b',name:'Ryanair Eindhoven ⇄ London Stansted',hin:'Mo ab Bochum ca. 07:30, an Birmingham ca. 16:30–17:00',rueck:'Mi ab Birmingham ca. 09:00, an Bochum ca. 21:30',dauer:'hin ca. 8½ h, zurück ca. 13½ h',bag:'Ryanair: kleine Tasche 40×20×25 cm gratis.',legs:[
+  {k:'Bahn',when:'Mo ca. 07:30',what:'Bochum → Eindhoven Airport (über Venlo)',amt:null,cur:'EUR',per:'person',st:'offen',src:'Nicht live geprüft. NL-Teil nicht im Deutschlandticket.',url:'https://www.bahn.de/'},
+  {k:'Flug',when:'Mo 11:30–11:35',what:'Ryanair EIN → London Stansted',amt:23.99,cur:'EUR',per:'person',st:'live',src:SRC+', Ryanair-Tarifsuche (pro Person)',url:ry('EIN','STN','2027-01-18',2)},
+  {k:'Bus',when:'Mo ab 13:05',what:'National Express Stansted → Birmingham',amt:22,cur:'GBP',per:'person',st:'richtwert',src:'„ab £22“ laut nationalexpress.com, Termin nicht live',url:'https://www.nationalexpress.com/en/destinations/birmingham/stansted-to-birmingham'},
+  {k:'Bus',when:'Mi ca. 09:00',what:'National Express Birmingham → Stansted',amt:22,cur:'GBP',per:'person',st:'richtwert',src:'„ab £22“ laut nationalexpress.com, Termin nicht live',url:'https://www.nationalexpress.com/en/airports/stansted/birmingham-to-stansted'},
+  {k:'Flug',when:'Mi 16:40–18:45',what:'Ryanair London Stansted → EIN',amt:54.92,cur:'EUR',per:'person',st:'live',src:SRC+', Ryanair-Tarifsuche (pro Person)',url:ry('STN','EIN','2027-01-20',2)},
+  {k:'Bahn',when:'Mi ca. 19:00',what:'Eindhoven Airport → Bochum',amt:null,cur:'EUR',per:'person',st:'offen',src:'Nicht live geprüft.',url:'https://www.bahn.de/'},
+  {k:'ETA',when:'vorab',what:'UK-Einreisegenehmigung (gov.uk)',amt:20,cur:'GBP',per:'person',st:'live',src:SRC+', gov.uk/eta',url:'https://www.gov.uk/eta'}]},
+ {id:'c',name:'Wizz Air Dortmund → Luton, zurück Stansted → Köln/Bonn',hin:'Mo ab Bochum ca. 12:45, an Birmingham ca. 19:30–20:00',rueck:'wie Variante Münster/Osnabrück',dauer:'hin ca. 6¼ h, zurück ca. 10 h',bag:'Wizz Air: kleine Tasche 40×30×20 cm gratis.',legs:[
+  {k:'Bahn',when:'Mo ca. 12:45',what:'Bochum Hbf → Dortmund Hbf (VRR Preisstufe B)',amt:7.8,cur:'EUR',per:'person',st:'richtwert',src:'VRR-Tarif 2026, nicht live',url:'https://www.vrr.de/'},
+  {k:'Bus',when:'Mo ca. 13:30',what:'AirportExpress Dortmund Hbf → Flughafen',amt:10,cur:'EUR',per:'person',st:'richtwert',src:'Reiseportale, nicht live',url:'https://www.dortmund-airport.de/'},
+  {k:'Flug',when:'Mo 15:25–15:45',what:'Wizz Air DTM → London Luton',amt:80,cur:'EUR',per:'gruppe',st:'live',src:SRC+', Google Flights (2 Pers.)',url:gf('DTM','London','2027-01-18',2)},
+  {k:'Bus',when:'Mo ab 17:15',what:'National Express Luton → Birmingham (ca. 2 h 10)',amt:22,cur:'GBP',per:'person',st:'richtwert',src:'„ab £22“ laut nationalexpress.com, Termin nicht live',url:'https://www.nationalexpress.com/en/destinations/birmingham/luton-airport-to-birmingham'},
+  {k:'Bus',when:'Mi ca. 13:00',what:'National Express Birmingham → Stansted',amt:22,cur:'GBP',per:'person',st:'richtwert',src:'„ab £22“ laut nationalexpress.com, Termin nicht live',url:'https://www.nationalexpress.com/en/airports/stansted/birmingham-to-stansted'},
+  {k:'Flug',when:'Mi 19:45–22:00',what:'Ryanair London Stansted → Köln/Bonn',amt:137,cur:'EUR',per:'gruppe',st:'live',src:SRC+', Google Flights (2 Pers.)',url:ry('STN','CGN','2027-01-20',2)},
+  {k:'Bahn',when:'Mi ca. 22:30',what:'Köln/Bonn Flughafen → Bochum Hbf',amt:null,cur:'EUR',per:'person',st:'offen',src:'Nicht live geprüft. Mit Deutschlandticket 0 €.',url:'https://www.bahn.de/'},
+  {k:'ETA',when:'vorab',what:'UK-Einreisegenehmigung (gov.uk)',amt:20,cur:'GBP',per:'person',st:'live',src:SRC+', gov.uk/eta',url:'https://www.gov.uk/eta'}]},
+ {id:'d',name:'Eurowings direkt Düsseldorf ⇄ Birmingham',hin:'Mo ab Bochum ca. 05:00, an Birmingham City ca. 08:15',rueck:'Mi ab Birmingham City ca. 18:00, an Bochum ca. 23:15',dauer:'hin ca. 4¼ h, zurück ca. 4¼ h',bag:'Eurowings Basic: kleines Handgepäck 40×30×20 cm gratis.',note:'Google Flights zeigt Hin + Rück als Paket ab 520 € (mit 07:00-Hinflug); welche Rückflugzeit darin steckt, war nicht prüfbar. Dann ca. 32 € weniger.',legs:[
+  {k:'Bahn',when:'Mo ca. 05:00',what:'Bochum Hbf → Düsseldorf Flughafen (VRR Preisstufe C)',amt:19.8,cur:'EUR',per:'person',st:'richtwert',src:'VRR-Tarif 2026, nicht live. Mit Deutschlandticket 0 €.',url:'https://www.vrr.de/'},
+  {k:'Flug',when:'Mo 07:00–07:25',what:'Eurowings DUS → Birmingham (nonstop)',amt:240,cur:'EUR',per:'gruppe',st:'live',src:SRC+', Google Flights (2 Pers.)',url:gf('DUS','BHX','2027-01-18',2)},
+  {k:'Bahn',when:'Mo ca. 08:00',what:'Birmingham International → New Street',amt:4,cur:'GBP',per:'person',st:'richtwert',src:'Reiseportale ca. £4, nicht live',url:'https://www.nationalrail.co.uk/'},
+  {k:'Bahn',when:'Mi ca. 18:00',what:'New Street → Birmingham International',amt:4,cur:'GBP',per:'person',st:'richtwert',src:'Reiseportale ca. £4, nicht live',url:'https://www.nationalrail.co.uk/'},
+  {k:'Flug',when:'Mi 19:55–22:10',what:'Eurowings Birmingham → DUS (nonstop)',amt:312,cur:'EUR',per:'gruppe',st:'live',src:SRC+', Google Flights (2 Pers.)',url:gf('BHX','DUS','2027-01-20',2)},
+  {k:'Bahn',when:'Mi ca. 22:30',what:'Düsseldorf Flughafen → Bochum Hbf',amt:19.8,cur:'EUR',per:'person',st:'richtwert',src:'VRR-Tarif 2026, nicht live. Mit Deutschlandticket 0 €.',url:'https://www.vrr.de/'},
+  {k:'ETA',when:'vorab',what:'UK-Einreisegenehmigung (gov.uk)',amt:20,cur:'GBP',per:'person',st:'live',src:SRC+', gov.uk/eta',url:'https://www.gov.uk/eta'}]},
+ {id:'e',name:'Eurowings Düsseldorf ⇄ London Heathrow + Bus',hin:'Mo ab Bochum ca. 05:00, an Birmingham ca. 12:30',rueck:'Mi ab Birmingham ca. 08:30, an Bochum ca. 17:30',dauer:'hin ca. 6½ h, zurück ca. 9 h',bag:'Eurowings Basic: kleines Handgepäck gratis.',legs:[
+  {k:'Bahn',when:'Mo ca. 05:00',what:'Bochum Hbf → Düsseldorf Flughafen',amt:19.8,cur:'EUR',per:'person',st:'richtwert',src:'VRR-Tarif 2026, nicht live',url:'https://www.vrr.de/'},
+  {k:'Flug',when:'Mo 07:00–07:25',what:'Eurowings DUS → London Heathrow',amt:140,cur:'EUR',per:'gruppe',st:'live',src:SRC+', Google Flights (2 Pers.)',url:gf('DUS','LHR','2027-01-18',2)},
+  {k:'Bus',when:'Mo ab 09:00',what:'National Express Heathrow → Birmingham',amt:null,cur:'GBP',per:'person',st:'offen',src:'Preis nicht ermittelt',url:'https://www.nationalexpress.com/en/destinations/birmingham/heathrow-to-birmingham'},
+  {k:'Bus',when:'Mi ca. 08:30',what:'National Express Birmingham → Heathrow',amt:null,cur:'GBP',per:'person',st:'offen',src:'Preis nicht ermittelt',url:'https://www.nationalexpress.com/en'},
+  {k:'Flug',when:'Mi 13:55–16:20',what:'Eurowings London Heathrow → DUS',amt:168,cur:'EUR',per:'gruppe',st:'live',src:SRC+', Google Flights (2 Pers.)',url:gf('LHR','DUS','2027-01-20',2)},
+  {k:'Bahn',when:'Mi ca. 16:45',what:'Düsseldorf Flughafen → Bochum Hbf',amt:19.8,cur:'EUR',per:'person',st:'richtwert',src:'VRR-Tarif 2026, nicht live',url:'https://www.vrr.de/'},
+  {k:'ETA',when:'vorab',what:'UK-Einreisegenehmigung (gov.uk)',amt:20,cur:'GBP',per:'person',st:'live',src:SRC+', gov.uk/eta',url:'https://www.gov.uk/eta'}]}
+ ]}]};
+
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||!Array.isArray(S.trips)||!S.trips.length)S=structuredClone(seed);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const ui={edit:null,newTrip:false,addVar:false};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>n.toLocaleString('de-DE',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+' €';
+const eur0=n=>Math.round(n).toLocaleString('de-DE')+' €';
+const trip=()=>S.trips.find(t=>t.id===S.sel)||S.trips[0];
+const legEur=(l,t)=>l.amt==null||l.amt===''?null:Number(l.amt)*(l.per==='person'?t.persons:1)*(l.cur==='GBP'?t.fx:1);
+const total=(v,t)=>{let s=0,open=0;for(const l of v.legs){const e=legEur(l,t);if(e==null)open++;else s+=e}return{s,open}};
+const fmtDate=d=>{const x=new Date(d+'T12:00');return x.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})};
+const app=document.getElementById('app'),chips=document.getElementById('chips');
+
+function linksFor(t){
+ const o=t.origins.split(/[,\s]+/).filter(Boolean),d=t.dests.split(/[,\s]+/).filter(Boolean),n=t.persons;
+ const grp=[];
+ grp.push(['Hinflüge '+fmtDate(t.out),o.map(a=>`<a href="${esc(gf(a,d.join(' or '),t.out,n))}" rel="noopener"><b>${esc(a)} →</b>alle Ziele, Google Flights</a>`).join('')]);
+ grp.push(['Rückflüge '+fmtDate(t.ret),o.map(a=>`<a href="${esc(gf(d.join(' or '),a,t.ret,n))}" rel="noopener"><b>→ ${esc(a)}</b>alle Ziele, Google Flights</a>`).join('')]);
+ grp.push(['Airlines & Transfer',[['Eurowings','https://www.eurowings.com/de.html','Direktflüge DUS/CGN'],['Ryanair','https://www.ryanair.com/de/de','FMO, EIN, CGN, NRN'],['Wizz Air','https://wizzair.com/de-de','ab Dortmund'],['easyJet','https://www.easyjet.com/de','u. a. Dortmund'],['National Express','https://www.nationalexpress.com/en','Bus ab Flughafen'],['Trainline','https://www.thetrainline.com/','Bahn & Bus UK'],['DB Navigator','https://www.bahn.de/','Anreise ab '+t.home],['Hotels '+t.city,`https://www.booking.com/searchresults.de.html?ss=${encodeURIComponent(t.city)}&checkin=${t.out}&checkout=${t.ret}&group_adults=${n}&no_rooms=1`,fmtDate(t.out).slice(4,10)+' – '+fmtDate(t.ret).slice(4,10)],['UK-ETA','https://www.gov.uk/eta','nur gov.uk nutzen']].map(([a,u,s])=>`<a href="${esc(u)}" rel="noopener"><b>${esc(a)}</b>${esc(s)}</a>`).join('')]);
+ return grp.map(([h,x])=>`<p class="linkgrp">${esc(h)}</p><div class="links">${x}</div>`).join('');
+}
+
+function legRows(v,t){
+ if(ui.edit===v.id)return `<div class="scroll"><table class="edit"><thead><tr><th>Art</th><th>Wann</th><th>Was</th><th>Preis</th><th>Währ.</th><th>pro</th><th>Status</th><th>Quelle</th><th></th></tr></thead><tbody>${v.legs.map((l,i)=>`<tr data-i="${i}">
+ <td><input id="k-${v.id}-${i}" data-f="k" value="${esc(l.k)}" style="width:5em"></td>
+ <td><input id="w-${v.id}-${i}" data-f="when" value="${esc(l.when)}" style="width:9em"></td>
+ <td><input id="x-${v.id}-${i}" data-f="what" value="${esc(l.what)}" style="width:14em"></td>
+ <td><input id="a-${v.id}-${i}" data-f="amt" inputmode="decimal" value="${l.amt==null?'':esc(l.amt)}" style="width:6em"></td>
+ <td><select id="c-${v.id}-${i}" data-f="cur">${['EUR','GBP'].map(c=>`<option ${c===l.cur?'selected':''}>${c}</option>`).join('')}</select></td>
+ <td><select id="p-${v.id}-${i}" data-f="per"><option value="person" ${l.per==='person'?'selected':''}>Person</option><option value="gruppe" ${l.per==='gruppe'?'selected':''}>alle</option></select></td>
+ <td><select id="s-${v.id}-${i}" data-f="st">${['live','richtwert','offen'].map(c=>`<option ${c===l.st?'selected':''}>${c}</option>`).join('')}</select></td>
+ <td><input id="q-${v.id}-${i}" data-f="src" value="${esc(l.src)}" style="width:12em"></td>
+ <td><button class="btn ghost small" data-act="dl" data-v="${v.id}" data-i="${i}" aria-label="Teilstrecke löschen">✕</button></td></tr>`).join('')}</tbody></table></div>
+ <div class="acts"><button class="btn small" data-act="al" data-v="${v.id}">+ Teilstrecke</button><button class="btn ghost small" data-act="done">Fertig</button><button class="btn ghost small" data-act="dv" data-v="${v.id}">Variante löschen</button></div>`;
+ return `<table class="stack"><thead><tr><th>Wann</th><th>Teilstrecke</th><th>Status</th><th style="text-align:right">Preis</th></tr></thead><tbody>${v.legs.map(l=>{const e=legEur(l,t);return `<tr>
+ <td class="when" data-l="Wann">${esc(l.when)}</td>
+ <td class="what" data-l="${esc(l.k)}"><span>${l.url?`<a href="${esc(l.url)}" rel="noopener">${esc(l.what)}</a>`:esc(l.what)}<span class="src">${esc(l.src)}</span></span></td>
+ <td class="st" data-l="Status"><span class="tag t-${esc(l.st)}">${l.st==='live'?'live geprüft':l.st==='richtwert'?'Richtwert':'offen'}</span></td>
+ <td class="n" data-l="Preis">${e==null?'–':eur(e)}${l.cur==='GBP'&&l.amt!=null?`<span class="src">£${esc(l.amt)}${l.per==='person'?' p. P.':''}</span>`:l.per==='person'&&l.amt!=null?`<span class="src">${eur(Number(l.amt))} p. P.</span>`:''}</td></tr>`}).join('')}</tbody></table>
+ <div class="acts"><button class="btn ghost small" data-act="ed" data-v="${v.id}">Preise bearbeiten</button></div>`;
+}
+
+function render(){
+ const t=trip();S.sel=t.id;
+ chips.innerHTML=S.trips.map(x=>`<button class="chip" aria-pressed="${x.id===t.id}" data-act="sel" data-t="${esc(x.id)}">${esc(x.name)}</button>`).join('')+`<button class="chip add" data-act="nt">+ Spiel</button>`;
+ const vs=t.variants.map(v=>({v,...total(v,t)})).sort((a,b)=>a.s-b.s);
+ const max=Math.max(1,...vs.map(x=>x.s));
+ const best=vs[0];
+ const kick=new Date(t.kick);
+ app.innerHTML=`
+ ${ui.newTrip?tripForm():''}
+ <section class="board" aria-label="Übersicht">
+  <h2 style="margin:0">${esc(t.name)}</h2>
+  <div class="meta"><span>${esc(t.comp||'')}</span><span><b>${kick.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})}, ${kick.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</b> ${esc(t.tz||'')}</span><span>${esc(t.venue)}</span></div>
+  ${best?`<div class="best"><span class="big">${eur0(best.s)}</span><p>günstigste Variante für ${t.persons} ${t.persons===1?'Person':'Personen'}${best.open?`, <b>plus ${best.open} offene Teilstrecke${best.open>1?'n':''}</b>`:''}<br>${esc(best.v.name)}</p></div>`:'<p>Noch keine Varianten.</p>'}
+  <ol class="rank">${vs.map((x,i)=>`<li data-act="go" data-v="${esc(x.v.id)}"><span class="no">${i+1}</span><span class="nm">${esc(x.v.name)}</span><span class="pr">${eur0(x.s)}</span><span class="bar"><i style="width:${(x.s/max*100).toFixed(1)}%"></i></span>${x.open?`<span class="op">+ ${x.open} offen · ${esc(x.v.dauer||'')}</span>`:`<span class="op">${esc(x.v.dauer||'')}</span>`}</li>`).join('')}</ol>
+  <div class="ctl"><label for="persons">Personen <input id="persons" type="number" min="1" max="20" value="${t.persons}"></label><label for="fx">1 £ = <input id="fx" type="number" step="0.01" min="0.5" max="3" value="${t.fx}"> €</label></div>
+ </section>
+ <div class="legend"><span><span class="tag t-live">live geprüft</span> am Prüfdatum im Browser gesehen</span><span><span class="tag t-richtwert">Richtwert</span> Tarif oder „ab“-Preis, Termin nicht geprüft</span><span><span class="tag t-offen">offen</span> nicht ermittelt, fehlt in der Summe</span></div>
+ <div class="grid" style="margin-top:16px">
+  <section aria-label="Varianten">
+   ${vs.map(({v,s,open},i)=>`<article class="card ${i===0?'win':''}" id="v-${esc(v.id)}">
+    <div class="chead"><h3>${i+1}. ${esc(v.name)}</h3><div class="tot"><b>${eur0(s)}</b><small>${open?`+ ${open} offen`:'alles drin'}</small></div></div>
+    <dl class="sum"><dt>Hin</dt><dd>${esc(v.hin||'–')}</dd><dt>Zurück</dt><dd>${esc(v.rueck||'–')}</dd><dt>Dauer</dt><dd>${esc(v.dauer||'–')}</dd>${v.bag?`<dt>Gepäck</dt><dd>${esc(v.bag)}</dd>`:''}</dl>
+    ${legRows(v,t)}
+    ${v.note?`<p class="note">${esc(v.note)}</p>`:''}
+   </article>`).join('')}
+   ${ui.addVar?varForm():`<button class="btn" data-act="av">+ Variante</button>`}
+  </section>
+  <aside class="side" aria-label="Suchen">
+   <h2>Live nachschauen</h2>
+   <p class="note" style="margin-top:0">Vorausgefüllt mit Datum und ${t.persons} Personen. Nichts wird gebucht.</p>
+   ${linksFor(t)}
+   ${t.notes?`<h2 style="margin-top:22px">Hinweise</h2><p class="note">${esc(t.notes)}</p>`:''}
+   <details style="margin-top:16px"><summary>Spiel bearbeiten oder sichern</summary>
+    ${tripForm(t)}
+    <p class="note">Sicherung: Text kopieren und z. B. in Notizen ablegen; zum Wiederherstellen einfügen.</p>
+    <textarea id="io" rows="4" style="width:100%;font-size:13px" aria-label="Datensicherung"></textarea>
+    <div class="acts"><button class="btn ghost small" data-act="exp">Kopieren</button><button class="btn ghost small" data-act="imp">Einfügen übernehmen</button><button class="btn ghost small" data-act="del">Spiel löschen</button><button class="btn ghost small" data-act="reset">Beispiel zurücksetzen</button></div>
+    <p class="note" id="msg" role="status"></p>
+   </details>
+  </aside>
+ </div>`;
+}
+
+function tripForm(t){
+ const x=t||{name:'',comp:'',venue:'',city:'',kick:'',tz:'Ortszeit',out:'',ret:'',home:trip().home,persons:2,fx:trip().fx,origins:trip().origins,dests:''};
+ const f=(id,l,v,type='text')=>`<label for="${id}">${l}<input id="${id}" type="${type}" value="${esc(v)}"></label>`;
+ return `<form class="${t?'':'panel'}" data-form="${t?'edit':'new'}">${t?'':'<h2>Neues Spiel</h2>'}<div class="form">
+ ${f('f-name','Spiel',x.name)}${f('f-comp','Wettbewerb',x.comp)}${f('f-venue','Stadion',x.venue)}${f('f-city','Stadt',x.city)}
+ ${f('f-kick','Anstoß (Ortszeit)',x.kick,'datetime-local')}${f('f-out','Hinreise',x.out,'date')}${f('f-ret','Rückreise',x.ret,'date')}${f('f-home','Start',x.home)}
+ ${f('f-orig','Abflughäfen (IATA)',x.origins)}${f('f-dest','Zielflughäfen (IATA)',x.dests)}</div>
+ <div class="acts"><button class="btn" type="submit">${t?'Speichern':'Anlegen'}</button>${t?'':'<button class="btn ghost" type="button" data-act="cnt">Abbrechen</button>'}</div></form>`;
+}
+function varForm(){
+ return `<form class="panel" data-form="var"><h2>Neue Variante</h2><div class="form">
+ <label for="nv-name">Name<input id="nv-name" required placeholder="z. B. Ryanair Weeze → Stansted"></label>
+ <label for="nv-hin">Hin<input id="nv-hin"></label><label for="nv-rueck">Zurück<input id="nv-rueck"></label><label for="nv-dauer">Dauer<input id="nv-dauer"></label></div>
+ <div class="acts"><button class="btn" type="submit">Anlegen</button><button class="btn ghost" type="button" data-act="cav">Abbrechen</button></div></form>`;
+}
+const val=id=>document.getElementById(id)?.value.trim()||'';
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;
+ const t=trip(),a=b.dataset.act,v=t.variants.find(x=>x.id===b.dataset.v);
+ if(a==='sel'){S.sel=b.dataset.t;ui.edit=null}
+ else if(a==='go'){document.getElementById('v-'+b.dataset.v)?.scrollIntoView({behavior:'smooth'});return}
+ else if(a==='nt'){ui.newTrip=true}
+ else if(a==='cnt'){ui.newTrip=false}
+ else if(a==='av'){ui.addVar=true}
+ else if(a==='cav'){ui.addVar=false}
+ else if(a==='ed'){ui.edit=b.dataset.v}
+ else if(a==='done'){ui.edit=null}
+ else if(a==='al'&&v){v.legs.push({k:'Bahn',when:'',what:'',amt:null,cur:'EUR',per:'person',st:'offen',src:'',url:''})}
+ else if(a==='dl'&&v){v.legs.splice(+b.dataset.i,1)}
+ else if(a==='dv'&&v){if(b.dataset.sure){t.variants=t.variants.filter(x=>x!==v);ui.edit=null}else{b.dataset.sure=1;b.textContent='Wirklich löschen?';return}}
+ else if(a==='del'){if(S.trips.length<2){msg('Das letzte Spiel bleibt stehen.');return}if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich löschen?';return}S.trips=S.trips.filter(x=>x!==t);S.sel=S.trips[0].id}
+ else if(a==='reset'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Beispiel wirklich neu laden?';return}const s=structuredClone(seed.trips[0]);S.trips=S.trips.filter(x=>x.id!==s.id);S.trips.unshift(s);S.sel=s.id}
+ else if(a==='exp'){const io=document.getElementById('io');io.value=JSON.stringify(S);io.select();navigator.clipboard?.writeText(io.value).then(()=>msg('Kopiert.'),()=>msg('Text ist markiert, bitte selbst kopieren.'));return}
+ else if(a==='imp'){try{const d=JSON.parse(val('io'));if(!Array.isArray(d.trips))throw 0;S=d;msg('')}catch(_){msg('Das ist keine gültige Sicherung.');return}}
+ save();render();
+});
+document.addEventListener('input',e=>{
+ const t=trip(),el=e.target;
+ if(el.id==='persons'){const n=parseInt(el.value,10);if(n>0){t.persons=n;save();renderSoon()}return}
+ if(el.id==='fx'){const n=parseFloat(el.value);if(n>0){t.fx=n;save();renderSoon()}return}
+ const tr=el.closest('tr[data-i]');if(!tr||!el.dataset.f)return;
+ const v=t.variants.find(x=>x.id===ui.edit);if(!v)return;
+ const l=v.legs[+tr.dataset.i],f=el.dataset.f;
+ if(f==='amt'){const n=parseFloat(el.value.replace(',','.'));l.amt=isNaN(n)?null:n;if(!isNaN(n)&&l.st==='offen')l.st='richtwert'}else l[f]=el.value;
+ save();
+});
+let tm;
+function renderSoon(){clearTimeout(tm);tm=setTimeout(()=>{const id=document.activeElement?.id;render();if(id)document.getElementById(id)?.focus()},350)}
+document.addEventListener('change',e=>{if(e.target.closest('table.edit')){const id=e.target.id;render();document.getElementById(id)?.focus()}});
+document.addEventListener('submit',e=>{
+ e.preventDefault();const f=e.target.dataset.form,t=trip();
+ if(f==='var'){const n=val('nv-name');if(!n)return;t.variants.push({id:'v'+Date.now(),name:n,hin:val('nv-hin'),rueck:val('nv-rueck'),dauer:val('nv-dauer'),legs:[{k:'ETA',when:'vorab',what:'UK-Einreisegenehmigung (gov.uk)',amt:20,cur:'GBP',per:'person',st:'live',src:'gov.uk/eta',url:'https://www.gov.uk/eta'}]});ui.addVar=false;ui.edit=t.variants.at(-1).id}
+ else{
+  const d={name:val('f-name')||'Neues Spiel',comp:val('f-comp'),venue:val('f-venue'),city:val('f-city'),kick:val('f-kick')||(val('f-out')||new Date().toLocaleDateString('sv'))+'T20:00',out:val('f-out'),ret:val('f-ret'),home:val('f-home'),origins:val('f-orig'),dests:val('f-dest')};
+  if(f==='edit')Object.assign(t,d);
+  else{const n={id:'t'+Date.now(),tz:'Ortszeit',persons:t.persons,fx:t.fx,notes:'',variants:[],...d};S.trips.push(n);S.sel=n.id;ui.newTrip=false}
+ }
+ save();render();
+});
+function msg(s){const m=document.getElementById('msg');if(m)m.textContent=s}
+render();
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
