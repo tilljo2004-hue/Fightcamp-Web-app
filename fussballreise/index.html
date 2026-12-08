@@ -115,8 +115,32 @@ const SRC='Live geprüft am 08.12.2026';
 const seed={sel:'avl-bvb',trips:[{
  id:'avl-bvb',name:'Aston Villa – Borussia Dortmund',comp:'Champions League, 7. Spieltag',venue:'Villa Park, Birmingham',kick:'2027-01-19T20:00',tz:'Ortszeit (MEZ 21:00)',out:'2027-01-18',ret:'2027-01-20',home:'Bochum',persons:2,fx:1.15,
  origins:'DUS, CGN, DTM, NRN, FMO, EIN',dests:'BHX, STN, LTN, LHR, LGW, MAN, EMA',city:'Birmingham',
- notes:'Empfehlung: Variante Münster/Osnabrück → Stansted, zurück nach Köln/Bonn. Eindhoven steht nur oben, weil die Bahn Bochum ⇄ Eindhoven (2 × ca. 2–2½ h, nicht im Deutschlandticket) noch fehlt. Hotel für 2 Nächte (Mo–Mi) ist in keiner Variante enthalten, weil es überall gleich anfällt. Keine Variante braucht eine Zusatznacht. Weeze, East Midlands und Münster/Osnabrück–Birmingham haben an diesen Tagen keine brauchbaren Flüge. Köln/Bonn 06:15 nach Stansted (97 €) fliegt vor dem ersten Zug ab Bochum und bräuchte eine Zusatznacht.',
+ notes:'Mit Auto: Empfehlung Eindhoven ⇄ Stansted, alles zusammen ca. 405 €, kein Start mitten in der Nacht. Köln/Bonn ist ca. 24 € teurer, aber Abfahrt Mo um 04:15. Beim Auto müssen Hin- und Rückflug am selben Flughafen sein. Ohne Auto mit Deutschlandticket: Münster/Osnabrück hin, Köln/Bonn zurück. Hotel (Mo–Mi) ist in keiner Variante enthalten. Weeze und East Midlands haben an diesen Tagen keine brauchbaren Flüge',
  variants:[
+ {id:'auto-ein',name:'Auto → Eindhoven, Ryanair ⇄ London Stansted',hin:'Mo ab Bochum ca. 08:30, an Birmingham ca. 16:30–17:00',rueck:'Mi ab Birmingham ca. 09:00, an Bochum ca. 20:30',dauer:'hin ca. 7½ h, zurück ca. 12½ h',bag:'Ryanair: kleine Tasche 40×20×25 cm gratis.',legs:[
+  {k:'Auto',when:'Mo ca. 08:30',what:'Bochum → Eindhoven Airport und zurück (2 × 144 km, ca. 1:37 h)',amt:34.56,cur:'EUR',per:'gruppe',st:'richtwert',src:'Strecke live aus Google Maps; Sprit mit 0,12 €/km angenommen',url:'https://www.google.com/maps/dir/Bochum+Hbf/Eindhoven+Airport/'},
+  {k:'Parken',when:'Mo–Mi',what:'Parkplatz mit Shuttle am Flughafen Eindhoven',amt:65,cur:'EUR',per:'gruppe',st:'richtwert',src:'Parkos: günstigstes Angebot „ab 65 € für 8 Tage“, 3 Tage nicht einzeln prüfbar',url:'https://parkos.de/parken-flughafen-eindhoven/'},
+  {k:'Flug',when:'Mo 11:30–11:35',what:'Ryanair EIN → London Stansted',amt:23.99,cur:'EUR',per:'person',st:'live',src:SRC+', Ryanair-Tarifsuche (pro Person)',url:ry('EIN','STN','2027-01-18',2)},
+  {k:'Bus',when:'Mo ab 13:05',what:'National Express Stansted → Birmingham',amt:22,cur:'GBP',per:'person',st:'richtwert',src:'„ab £22“ laut nationalexpress.com, Termin nicht live',url:'https://www.nationalexpress.com/en/destinations/birmingham/stansted-to-birmingham'},
+  {k:'Bus',when:'Mi ca. 09:00',what:'National Express Birmingham → Stansted',amt:22,cur:'GBP',per:'person',st:'richtwert',src:'„ab £22“ laut nationalexpress.com, Termin nicht live',url:'https://www.nationalexpress.com/en/airports/stansted/birmingham-to-stansted'},
+  {k:'Flug',when:'Mi 16:40–18:45',what:'Ryanair London Stansted → EIN',amt:54.92,cur:'EUR',per:'person',st:'live',src:SRC+', Ryanair-Tarifsuche (pro Person)',url:ry('STN','EIN','2027-01-20',2)},
+  {k:'ETA',when:'vorab',what:'UK-Einreisegenehmigung (gov.uk)',amt:20,cur:'GBP',per:'person',st:'live',src:SRC+', gov.uk/eta',url:'https://www.gov.uk/eta'}]},
+ {id:'auto-cgn',name:'Auto → Köln/Bonn, Ryanair ⇄ London Stansted',hin:'Mo ab Bochum ca. 04:15, an Birmingham ca. 11:30–12:30',rueck:'Mi ab Birmingham ca. 13:00, an Bochum ca. 23:15',dauer:'hin ca. 7¼ h, zurück ca. 9¼ h',bag:'Ryanair: kleine Tasche 40×20×25 cm gratis.',legs:[
+  {k:'Auto',when:'Mo ca. 04:15',what:'Bochum → Flughafen Köln/Bonn und zurück (2 × 89 km, ca. 1 h)',amt:21.38,cur:'EUR',per:'gruppe',st:'richtwert',src:'Strecke live aus Google Maps; Sprit mit 0,12 €/km angenommen',url:'https://www.google.com/maps/dir/Bochum+Hbf/Flughafen+Köln%2FBonn/'},
+  {k:'Parken',when:'Mo–Mi',what:'Parkplatz mit Shuttle am Flughafen Köln/Bonn',amt:25.98,cur:'EUR',per:'gruppe',st:'richtwert',src:'Parkos: günstigstes Angebot „ab 25,98 € für 8 Tage“, 3 Tage nicht einzeln prüfbar',url:'https://parkos.de/parken-flughafen-koeln/'},
+  {k:'Flug',when:'Mo 06:15–06:35',what:'Ryanair Köln/Bonn → London Stansted',amt:97,cur:'EUR',per:'gruppe',st:'live',src:SRC+', Google Flights (2 Pers.)',url:ry('CGN','STN','2027-01-18',2)},
+  {k:'Bus',when:'Mo ab 08:05',what:'National Express Stansted → Birmingham',amt:22,cur:'GBP',per:'person',st:'richtwert',src:'„ab £22“ laut nationalexpress.com, Termin nicht live',url:'https://www.nationalexpress.com/en/destinations/birmingham/stansted-to-birmingham'},
+  {k:'Bus',when:'Mi ca. 13:00',what:'National Express Birmingham → Stansted',amt:22,cur:'GBP',per:'person',st:'richtwert',src:'„ab £22“ laut nationalexpress.com, Termin nicht live',url:'https://www.nationalexpress.com/en/airports/stansted/birmingham-to-stansted'},
+  {k:'Flug',when:'Mi 19:45–22:00',what:'Ryanair London Stansted → Köln/Bonn',amt:137,cur:'EUR',per:'gruppe',st:'live',src:SRC+', Google Flights (2 Pers.)',url:ry('STN','CGN','2027-01-20',2)},
+  {k:'ETA',when:'vorab',what:'UK-Einreisegenehmigung (gov.uk)',amt:20,cur:'GBP',per:'person',st:'live',src:SRC+', gov.uk/eta',url:'https://www.gov.uk/eta'}]},
+ {id:'auto-dus',name:'Auto → Düsseldorf, Eurowings direkt ⇄ Birmingham',hin:'Mo ab Bochum ca. 05:30, an Birmingham City ca. 08:15',rueck:'Mi ab Birmingham City ca. 18:00, an Bochum ca. 23:00',dauer:'hin ca. 3¾ h, zurück ca. 4 h',bag:'Eurowings Basic: kleines Handgepäck 40×30×20 cm gratis.',note:'Als Hin-und-Rück-Paket zeigt Google Flights ab 520 € statt 552 €; welche Rückflugzeit darin steckt, war nicht prüfbar.',legs:[
+  {k:'Auto',when:'Mo ca. 05:30',what:'Bochum → Flughafen Düsseldorf und zurück (2 × 46 km, ca. 34 Min.)',amt:11.09,cur:'EUR',per:'gruppe',st:'richtwert',src:'Strecke live aus Google Maps; Sprit mit 0,12 €/km angenommen',url:'https://www.google.com/maps/dir/Bochum+Hbf/Flughafen+Düsseldorf/'},
+  {k:'Parken',when:'Mo–Mi',what:'Parkplatz mit Shuttle am Flughafen Düsseldorf',amt:30,cur:'EUR',per:'gruppe',st:'richtwert',src:'Parkos: günstigstes Angebot „ab 30 € für 8 Tage“, 3 Tage nicht einzeln prüfbar',url:'https://parkos.de/parken-flughafen-duesseldorf/'},
+  {k:'Flug',when:'Mo 07:00–07:25',what:'Eurowings DUS → Birmingham (nonstop)',amt:240,cur:'EUR',per:'gruppe',st:'live',src:SRC+', Google Flights (2 Pers.)',url:gf('DUS','BHX','2027-01-18',2)},
+  {k:'Bahn',when:'Mo ca. 08:00',what:'Birmingham International → New Street',amt:4,cur:'GBP',per:'person',st:'richtwert',src:'Reiseportale ca. £4, nicht live',url:'https://www.nationalrail.co.uk/'},
+  {k:'Bahn',when:'Mi ca. 18:00',what:'New Street → Birmingham International',amt:4,cur:'GBP',per:'person',st:'richtwert',src:'Reiseportale ca. £4, nicht live',url:'https://www.nationalrail.co.uk/'},
+  {k:'Flug',when:'Mi 19:55–22:10',what:'Eurowings Birmingham → DUS (nonstop)',amt:312,cur:'EUR',per:'gruppe',st:'live',src:SRC+', Google Flights (2 Pers.)',url:gf('BHX','DUS','2027-01-20',2)},
+  {k:'ETA',when:'vorab',what:'UK-Einreisegenehmigung (gov.uk)',amt:20,cur:'GBP',per:'person',st:'live',src:SRC+', gov.uk/eta',url:'https://www.gov.uk/eta'}]},
  {id:'a',name:'Ryanair Münster/Osnabrück → Stansted, zurück Stansted → Köln/Bonn',hin:'Mo ab Bochum ca. 13:00, an Birmingham ca. 21:30–22:30',rueck:'Mi ab Birmingham ca. 13:00, an Bochum ca. 23:45',dauer:'hin ca. 9½ h, zurück ca. 10 h',bag:'Ryanair: kleine Tasche 40×20×25 cm gratis, Rucksack muss passen.',legs:[
   {k:'Bahn',when:'Mo ca. 13:00',what:'Bochum Hbf → Münster Hbf → Bus zum FMO',amt:null,cur:'EUR',per:'person',st:'offen',src:'Nicht live geprüft. Mit Deutschlandticket 0 €.',url:'https://www.bahn.de/'},
   {k:'Flug',when:'Mo 16:15–16:30',what:'Ryanair FMO → London Stansted',amt:42,cur:'EUR',per:'gruppe',st:'live',src:SRC+', Google Flights (2 Pers.)',url:ry('FMO','STN','2027-01-18',2)},
@@ -163,6 +187,8 @@ const seed={sel:'avl-bvb',trips:[{
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S||!Array.isArray(S.trips)||!S.trips.length)S=structuredClone(seed);
+else for(const st of seed.trips){const t=S.trips.find(x=>x.id===st.id);if(!t)continue;for(const v of st.variants)if(!t.variants.some(x=>x.id===v.id))t.variants.push(structuredClone(v));if(!(S.seedV>=2))t.notes=st.notes}
+S.seedV=2;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const ui={edit:null,newTrip:false,addVar:false};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
